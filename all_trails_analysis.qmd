@@ -1,0 +1,318 @@
+---
+title: "Mapping the Wild"
+subtitle: "What actually makes a National Park trail worth five stars? — Morrison Cheney"
+format:
+  html:
+    embed-resources: true
+    toc: true
+    toc-location: left
+    code-fold: false
+    code-overflow: wrap
+    theme: cosmo
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+```{r setup}
+#| include: false
+library(tidyverse)
+library(jsonlite)
+library(emmeans)
+library(car)
+library(knitr)
+theme_set(theme_minimal(base_size = 13))
+```
+
+```{r compute}
+#| include: false
+# Everything the intro quotes is computed here first, so the opening
+# paragraph always matches the analysis below it.
+trails_raw <- fromJSON("all_trails.json")
+
+trails <- trails_raw %>%
+  filter(number_of_reviews > 0) %>%
+  mutate(park_name = str_remove(park_name, " National Park")) %>%
+  group_by(park_name) %>%
+  filter(n() >= 5) %>%
+  ungroup() %>%
+  mutate(
+    length_miles        = length_meters / 1609.344,
+    elevation_gain_feet = elevation_gain_meters * 3.28084,
+    difficulty          = factor(difficulty_rating),
+    route_type          = factor(route_type,
+                                 levels = c("out and back", "loop", "point to point")),
+    park_name           = factor(park_name)
+  )
+
+trail_mod <- lm(average_rating ~ park_name + length_miles + elevation_gain_feet +
+                  difficulty + log(number_of_reviews) +
+                  has_waterfall + has_wildlife + route_type * has_views,
+                data = trails)
+
+anova_tab <- Anova(trail_mod, type = 2)
+int_p <- anova_tab["route_type:has_views", "Pr(>F)"]
+
+route_em <- emmeans(trail_mod, ~ route_type)
+route_pairs <- as.data.frame(pairs(route_em, adjust = "tukey"))
+lob <- route_pairs %>% filter(contrast == "out and back - loop")
+
+views_by_route <- as.data.frame(pairs(emmeans(trail_mod, ~ has_views | route_type),
+                                      reverse = TRUE, adjust = "none"))
+views_ob <- views_by_route %>% filter(route_type == "out and back")
+
+park_em <- as.data.frame(emmeans(trail_mod, ~ park_name)) %>% arrange(desc(emmean))
+top_park <- as.character(park_em$park_name[1])
+second_park <- as.character(park_em$park_name[2])
+n_top <- sum(trails$park_name == top_park)
+
+r2 <- function(x, d = 2) format(round(x, d), nsmall = d)
+```
+
+[← Back to portfolio](index.html)
+
+## The Hook
+
+Every year, millions of people drive hours into a National Park, lace up, and walk somewhere hard just to see something. Then they go home and give it a star rating. AllTrails has collected thousands of those ratings, and I wanted to know what separates the 4-star slog from the 5-star "you have to do this one."
+
+My guess going in was that it would be all about the payoff: waterfalls, wildlife, big views. That turned out to be mostly wrong. After controlling for park, trail size, and difficulty, **waterfalls and wildlife barely move ratings at all**. What does matter is **how hard the trail is** (harder trails get rated *higher*), **how many people have reviewed it**, and the **shape of the route**. Once all of that is held constant, a loop beats an out-and-back by about `r r2(-lob$estimate)` stars. Views help on out-and-back trails (about +`r r2(views_ob$estimate)` stars) but do very little on loops, though the formal test for that interaction is only borderline (p = `r r2(int_p, 3)`).
+
+And the park with the best adjusted trail experience? Not Yosemite, not Zion. It's **`r top_park`**, a park most people have never been to. Keep reading to see why.
+
+## The Data
+
+The dataset is `r format(nrow(trails_raw), big.mark = ",")` AllTrails routes across US National Parks. Each row is a trail with its park, length, elevation gain, difficulty, route type, average rating, number of reviews, and whether it has a waterfall, wildlife, or views.
+
+Before anything else I did some cleaning:
+
+- **Dropped trails with zero reviews.** These show up with an `average_rating` of 0, which isn't a real rating, it's just "nobody has rated this yet." Leaving them in would drag everything down.
+- **Shortened park names** by stripping " National Park" so the plots are readable.
+- **Kept parks with at least 5 trails.** A park with one or two trails can't give a stable estimate, and a few of the "parks" (like an international park in Clayton County) aren't even National Parks.
+- **Converted units to miles and feet**, since most people reading this think in those units. 1 mile = 1609.344 m and 1 m = 3.28084 ft.
+- **Made difficulty a factor.** AllTrails only uses the values 1, 3, 5, and 7, which are really labels (easy / moderate / hard / very hard) rather than evenly spaced numbers.
+
+```{r clean}
+trails_raw <- fromJSON("all_trails.json")
+
+trails <- trails_raw %>%
+  filter(number_of_reviews > 0) %>%                      # 0 reviews = placeholder rating
+  mutate(park_name = str_remove(park_name, " National Park")) %>%
+  group_by(park_name) %>%
+  filter(n() >= 5) %>%                                    # need enough trails per park
+  ungroup() %>%
+  mutate(
+    length_miles        = length_meters / 1609.344,
+    elevation_gain_feet = elevation_gain_meters * 3.28084,
+    difficulty          = factor(difficulty_rating),
+    route_type          = factor(route_type,
+                                 levels = c("out and back", "loop", "point to point")),
+    park_name           = factor(park_name)
+  )
+
+trails %>%
+  summarize(trails = n(),
+            parks = n_distinct(park_name),
+            median_miles = median(length_miles),
+            median_gain_ft = median(elevation_gain_feet),
+            median_reviews = median(number_of_reviews),
+            mean_rating = mean(average_rating)) %>%
+  kable(digits = 2)
+```
+
+That leaves `r format(nrow(trails), big.mark = ",")` trails in `r nlevels(trails$park_name)` parks. Ratings pile up between 4 and 5 stars (people who bother to drive to a National Park tend to like it), so the differences we're hunting for are going to be measured in tenths of a star.
+
+```{r rating-dist}
+ggplot(trails, aes(x = average_rating)) +
+  geom_histogram(binwidth = 0.5, fill = "#2E6F57", color = "white", boundary = 0.25) +
+  labs(title = "Most trails land between 4 and 5 stars",
+       x = "Average rating (stars)", y = "Number of trails")
+```
+
+## The Model
+
+I fit a multiple linear regression (ANCOVA) with `average_rating` as the response. Here's what went in and why:
+
+| Variable | Why it's in the model |
+|---|---|
+| `park_name` | The main thing I want to compare. Each park has its own scenery, crowds, and vibe. |
+| `length_miles`, `elevation_gain_feet` | Trail size. A 15-mile, 5,000 ft day is a different experience than a boardwalk, and I need to hold this constant to compare parks fairly. |
+| `difficulty` | AllTrails' own difficulty rating. It captures things length and gain don't (scrambling, exposure, terrain). |
+| `log(number_of_reviews)` | Trails with only 1–5 reviews have very noisy ratings, and heavily reviewed trails are the popular classics. I used the log because reviews are hugely right-skewed (median `r median(trails$number_of_reviews)`, max `r format(max(trails$number_of_reviews), big.mark = ",")`). |
+| `has_waterfall`, `has_wildlife` | Two of the "payoff" features I want to put a number on. |
+| `route_type * has_views` | Route layout, views, and their interaction. An out-and-back means walking the same path twice, which might be fine if there's a great view at the turnaround but boring without one. The interaction lets the effect of a view depend on the route type. |
+
+```{r model}
+trail_mod <- lm(average_rating ~ park_name + length_miles + elevation_gain_feet +
+                  difficulty + log(number_of_reviews) +
+                  has_waterfall + has_wildlife + route_type * has_views,
+                data = trails)
+
+broom::glance(trail_mod) %>%
+  select(r.squared, adj.r.squared, sigma, df, nobs) %>%
+  kable(digits = 3)
+```
+
+The model explains about `r round(100 * summary(trail_mod)$r.squared)`% of the variation in ratings. That sounds low, but star ratings are noisy (one person's bad weather day is a 3-star review), so I didn't expect much more. The point here is not prediction, it's comparing features with everything else held fixed.
+
+## Decoding the Model
+
+### Does the view effect really depend on route type?
+
+I tested the `route_type:has_views` interaction with Type II sums of squares, using **α = 0.05**.
+
+```{r anova}
+anova_tab <- Anova(trail_mod, type = 2)
+anova_tab %>%
+  as.data.frame() %>%
+  rownames_to_column("term") %>%
+  kable(digits = 4)
+```
+
+The interaction has F = `r r2(anova_tab["route_type:has_views", "F value"])` and **p = `r r2(int_p, 3)`**. Since that's above 0.05, **I don't have statistically significant evidence of an interaction** at the 5% level. It's close enough to be worth looking at (it would pass at α = 0.10), so I kept it in the model so the rest of the analysis can show how views play out by route type, but I'll treat those route-specific view effects with some caution.
+
+```{r interaction-plot}
+#| fig-width: 8
+#| fig-height: 5
+emmip(trail_mod, has_views ~ route_type, CIs = TRUE) +
+  scale_color_manual(values = c("FALSE" = "#B5651D", "TRUE" = "#2E6F57"),
+                     labels = c("No views", "Views")) +
+  labs(title = "Views help out-and-back trails, not so much loops",
+       subtitle = "Adjusted mean rating by route type and views (95% CIs)",
+       x = "Route type", y = "Adjusted mean rating (stars)", color = NULL)
+```
+
+The lines aren't parallel. Views give out-and-back trails a clear bump, do almost nothing for loops, and point-to-point trails without views actually rate higher (but only `r sum(trails$route_type == "point to point" & !trails$has_views)` point-to-point trails have no views, so that error bar is huge).
+
+### Loop vs. out-and-back
+
+If two trails are identical in park, length, gain, difficulty, reviews, and features, does the loop still win? I used `emmeans()` to get the adjusted mean rating for each route type, then compared them pairwise with a **Tukey adjustment at α = 0.05**.
+
+```{r route-emmeans}
+route_em <- emmeans(trail_mod, ~ route_type)
+route_em %>% as.data.frame() %>% kable(digits = 3)
+
+pairs(route_em, adjust = "tukey") %>% as.data.frame() %>% kable(digits = 4)
+```
+
+Out-and-back minus loop is `r r2(lob$estimate, 3)` stars with a Tukey-adjusted **p = `r r2(lob$p.value, 3)`**, so at α = 0.05 the difference is significant. **Loops are the crowd favorite over out-and-backs**, by about `r r2(-lob$estimate)` stars. That's small, but on a scale where nearly everything is between 4 and 5, it's real.
+
+(Side note: point-to-point trails actually beat both, by even more. Those are often shuttle hikes or famous traverses, which makes sense.)
+
+### What's a waterfall, wildlife, or view worth?
+
+```{r features}
+waterfall <- pairs(emmeans(trail_mod, ~ has_waterfall), reverse = TRUE) %>%
+  as.data.frame() %>% mutate(feature = "Waterfall", route_type = "all")
+wildlife <- pairs(emmeans(trail_mod, ~ has_wildlife), reverse = TRUE) %>%
+  as.data.frame() %>% mutate(feature = "Wildlife", route_type = "all")
+views <- pairs(emmeans(trail_mod, ~ has_views | route_type), reverse = TRUE) %>%
+  as.data.frame() %>% mutate(feature = "Views")
+
+feature_effects <- bind_rows(waterfall, wildlife, views) %>%
+  select(feature, route_type, estimate, SE, p.value)
+feature_effects %>% kable(digits = 3)
+```
+
+Holding everything else constant:
+
+1. **Waterfall:** adds about `r r2(waterfall$estimate, 3)` stars (p = `r r2(waterfall$p.value)`). Basically nothing.
+2. **Wildlife:** changes ratings by about `r r2(wildlife$estimate, 3)` stars (p = `r r2(wildlife$p.value)`). Also basically nothing, if anything slightly negative.
+3. **Views:** depends on the route. On out-and-back trails a view adds `r r2(views_ob$estimate, 3)` stars (p = `r r2(views_ob$p.value, 3)`); on loops it's `r r2(views$estimate[views$route_type == "loop"], 3)`; on point-to-point trails it's `r r2(views$estimate[views$route_type == "point to point"], 3)` (but based on very few no-view trails).
+
+**So views are the landmark that pays off the most, but specifically on out-and-back trails.** That actually fits the story from the prompt: if you have to walk back the way you came, you want something worth turning around at. On a loop you're seeing new ground the whole time, so a view matters less. A caveat is that `r round(100 * mean(trails$has_views))`% of trails have views, so "no views" is the unusual case and these estimates lean on a small group.
+
+My guess on why waterfalls and wildlife don't matter: almost every trail in a National Park has *something*, and these are just yes/no tags on the trail page. "Has wildlife" can mean a grizzly or a squirrel.
+
+## Leveling the Playing Field: Park Leaderboard
+
+Ranking parks by raw average rating is unfair. A park full of short, easy nature walks gets rated differently than one full of brutal climbs. The estimated marginal means below hold length, elevation gain, difficulty, reviews, route type, and features constant, so every park is compared on the same "average trail."
+
+```{r park-leaderboard}
+#| fig-width: 8
+#| fig-height: 10
+park_em <- emmeans(trail_mod, ~ park_name) %>%
+  as.data.frame() %>%
+  arrange(emmean) %>%
+  mutate(park_name = fct_inorder(park_name),
+         top3 = row_number() > n() - 3)
+
+ggplot(park_em, aes(x = emmean, y = park_name, color = top3)) +
+  geom_errorbar(aes(xmin = lower.CL, xmax = upper.CL), width = 0) +
+  geom_point(size = 2) +
+  scale_color_manual(values = c("FALSE" = "grey45", "TRUE" = "#2E6F57"), guide = "none") +
+  labs(title = "National Park leaderboard, adjusted for trail features",
+       subtitle = "Estimated marginal mean rating with 95% CI",
+       x = "Adjusted mean rating (stars)", y = NULL)
+```
+
+```{r park-table}
+raw_means <- trails %>% group_by(park_name) %>%
+  summarize(raw_mean = mean(average_rating), n_trails = n())
+
+park_em %>%
+  arrange(desc(emmean)) %>%
+  left_join(raw_means, by = "park_name") %>%
+  mutate(rank = row_number()) %>%
+  select(rank, park_name, n_trails, raw_mean, adjusted_mean = emmean, lower.CL, upper.CL) %>%
+  head(10) %>%
+  kable(digits = 2)
+```
+
+**`r top_park` takes the gold standard**, with an adjusted mean of `r r2(max(park_em$emmean))` stars, followed by `r second_park`. Channel Islands is a set of islands off the California coast that you can only get to by boat, so people who make the trip are probably already committed (and only `r n_top` trails means a wide interval). Canyonlands is a better-supported #2 with many more trails. At the bottom are parks like `r as.character(park_em$park_name[1])` and `r as.character(park_em$park_name[2])`, which are known more for swamps and caves than for hiking.
+
+The intervals overlap a lot in the middle of the pack, so I wouldn't read too much into, say, #12 vs. #18.
+
+## Auditing the Machinery
+
+Linear regression assumes Linearity, Independence, Normality, and Equal variance (LINE). Here's how this model holds up.
+
+```{r diagnostics}
+#| fig-width: 9
+#| fig-height: 7
+diag_df <- tibble(fitted = fitted(trail_mod), resid = resid(trail_mod))
+
+p1 <- ggplot(diag_df, aes(fitted, resid)) +
+  geom_point(alpha = 0.2) + geom_hline(yintercept = 0, color = "red") +
+  geom_smooth(se = FALSE, color = "#2E6F57") +
+  labs(title = "Residuals vs fitted", x = "Fitted rating", y = "Residual")
+
+p2 <- ggplot(diag_df, aes(resid)) +
+  geom_histogram(bins = 40, fill = "#2E6F57", color = "white") +
+  labs(title = "Residual histogram", x = "Residual", y = "Count")
+
+p3 <- ggplot(diag_df, aes(sample = resid)) +
+  stat_qq(alpha = 0.3) + stat_qq_line(color = "red") +
+  labs(title = "Normal Q-Q plot", x = "Theoretical", y = "Sample")
+
+p4 <- ggplot(trails %>% mutate(resid = resid(trail_mod)),
+             aes(elevation_gain_feet, resid)) +
+  geom_point(alpha = 0.2) + geom_hline(yintercept = 0, color = "red") +
+  geom_smooth(se = FALSE, color = "#2E6F57") +
+  labs(title = "Residuals vs elevation gain", x = "Elevation gain (ft)", y = "Residual")
+
+gridExtra::grid.arrange(p1, p2, p3, p4, ncol = 2)
+```
+
+```{r avplots}
+#| fig-width: 9
+#| fig-height: 4
+avPlots(trail_mod, terms = ~ length_miles + elevation_gain_feet + log(number_of_reviews),
+        layout = c(1, 3))
+```
+
+- **Linearity:** The added-variable plots for the continuous covariates look roughly linear, and the smoother on the residual plots stays near zero through most of the data. A handful of extremely long trails (some over 100 miles, which are really backcountry routes) have a lot of leverage on the length and elevation slopes.
+- **Independence:** This is the shakiest one. Trails in the same park share weather, crowds, and scenery, and the same hikers review multiple trails. Including `park_name` absorbs some of that, but trails within a park are probably still correlated. A mixed model with a random park effect would be a natural next step.
+- **Normality:** The residuals are left-skewed. The Q-Q plot bends away from the line in the lower tail because a few trails have very low ratings (1–2 stars), usually from only a couple of reviews. With over 3,000 trails, the Central Limit Theorem keeps the coefficient tests and CIs reasonably trustworthy, but it's still a violation.
+- **Equal variance:** Not met. The residuals fan out at lower fitted values and squeeze together near 5, because ratings can't go above 5 stars. Also, ratings come in half-star steps, which creates the diagonal stripes in the residual plot.
+
+**What this means:** the big, clear results (difficulty, review count, loop vs. out-and-back, the top and bottom of the park leaderboard) are strong enough that these issues probably don't flip them. The borderline stuff, like the route × views interaction at p = `r r2(int_p, 3)`, is exactly the kind of result that could move with a better-fitting model, so I'd hold it loosely. Standard errors are probably a bit too small because of the within-park correlation and unequal variance.
+
+## Takeaways
+
+- Harder trails get *better* ratings, not worse. People in National Parks came for an adventure.
+- Loops beat out-and-backs by a small but significant margin once everything else is controlled.
+- Views are the payoff that matters, and mostly on out-and-back trails. Waterfalls and wildlife tags don't move the needle.
+- After leveling the playing field, **`r top_park`** and **`r second_park`** have the best-rated trails.
+
+*Data: AllTrails National Park trails dataset (STAT 230, BYU). Analysis in R with `lm()`, `car`, and `emmeans`.*
