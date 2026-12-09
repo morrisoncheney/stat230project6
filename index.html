@@ -5,132 +5,194 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Morrison Cheney | Data Science Portfolio</title>
 <meta name="description" content="Morrison Cheney: applied math student at BYU, ML/NLP researcher, data analyst.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0f1412;
-    --panel: #161d1a;
-    --panel-2: #1c2521;
-    --line: #2a3530;
-    --text: #e6ece8;
-    --muted: #93a39a;
-    --accent: #6fcf97;
-    --accent-dim: #2e6f57;
-    --mono: "Courier Prime", "IBM Plex Mono", "Courier New", ui-monospace, Menlo, monospace;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --paper: #f3ecdf;        /* sandstone */
+    --paper-2: #ebe1cf;
+    --card: #fbf7ef;
+    --ink: #2b2a24;          /* dark basalt */
+    --muted: #6b6558;        /* weathered stone */
+    --line: #d8ccb6;
+    --forest: #2f4a3a;       /* deep pine */
+    --moss: #5f7a4f;
+    --sage: #a9b79a;
+    --river: #3e6f86;
+    --river-light: #a7c4cf;
+    --clay: #b0603a;         /* red rock */
+    --serif: "Fraunces", Georgia, "Times New Roman", serif;
+    --sans: "Nunito Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-behavior: smooth; }
-  body { background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.6; }
-  a { color: var(--accent); text-decoration: none; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.65;
+    /* faint topo-map contour lines */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600' viewBox='0 0 600 600'%3E%3Cg fill='none' stroke='%23d9ccb3' stroke-width='1.1' opacity='0.55'%3E%3Cpath d='M-20 120 C 80 60, 180 170, 300 110 S 520 40, 640 120'/%3E%3Cpath d='M-20 150 C 90 95, 180 200, 300 140 S 510 75, 640 150'/%3E%3Cpath d='M-20 185 C 100 135, 190 235, 300 175 S 500 115, 640 185'/%3E%3Cellipse cx='420' cy='380' rx='110' ry='62'/%3E%3Cellipse cx='420' cy='380' rx='78' ry='42'/%3E%3Cellipse cx='420' cy='380' rx='46' ry='23'/%3E%3Cellipse cx='420' cy='380' rx='16' ry='8'/%3E%3Cpath d='M-20 470 C 70 430, 150 520, 250 480 S 380 560, 640 500'/%3E%3Cpath d='M-20 505 C 80 465, 160 555, 260 515 S 390 595, 640 535'/%3E%3Cellipse cx='120' cy='320' rx='70' ry='40'/%3E%3Cellipse cx='120' cy='320' rx='38' ry='20'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 600px 600px;
+  }
+  a { color: var(--river); text-decoration: none; }
   a:hover { text-decoration: underline; }
 
   /* ---------- nav ---------- */
   nav {
     position: sticky; top: 0; z-index: 50;
-    background: rgba(15, 20, 18, 0.92); backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--line);
+    background: rgba(47, 74, 58, 0.96);
+    backdrop-filter: blur(6px);
+    border-bottom: 3px solid var(--clay);
   }
   .nav-inner {
-    max-width: 1040px; margin: 0 auto; padding: 0 24px;
-    display: flex; align-items: center; justify-content: space-between; height: 60px;
+    max-width: 1060px; margin: 0 auto; padding: 0 24px;
+    display: flex; align-items: center; justify-content: space-between; height: 62px;
   }
-  .brand { font-family: var(--mono); font-weight: 700; color: var(--text); letter-spacing: 0.5px; }
-  .brand span { color: var(--accent); }
-  .menu { display: flex; gap: 8px; list-style: none; align-items: center; }
+  .brand { font-family: var(--serif); font-weight: 700; font-size: 20px; color: var(--paper); display: flex; align-items: center; gap: 10px; }
+  .brand:hover { text-decoration: none; }
+  .brand svg { width: 30px; height: 22px; }
+  .menu { display: flex; gap: 6px; list-style: none; align-items: center; }
   .menu > li { position: relative; }
   .menu > li > a, .menu > li > button {
-    font-family: var(--mono); font-size: 15px; color: var(--text);
-    background: none; border: 0; cursor: pointer; padding: 8px 14px; border-radius: 6px; display: block;
+    font-family: var(--sans); font-weight: 600; font-size: 15px; color: var(--paper);
+    background: none; border: 0; cursor: pointer; padding: 8px 14px; border-radius: 999px; display: block;
   }
-  .menu > li > a:hover, .menu > li > button:hover { background: var(--panel-2); text-decoration: none; }
-  .caret { font-size: 10px; margin-left: 4px; color: var(--muted); }
+  .menu > li > a:hover, .menu > li > button:hover { background: rgba(243, 236, 223, 0.14); text-decoration: none; }
+  .caret { font-size: 10px; margin-left: 5px; opacity: 0.7; }
   .dropdown {
-    position: absolute; right: 0; top: 100%; min-width: 260px; list-style: none;
-    background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px;
+    position: absolute; right: 0; top: 100%; min-width: 270px; list-style: none;
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px;
     opacity: 0; visibility: hidden; transform: translateY(6px); transition: 0.15s ease;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+    box-shadow: 0 14px 30px rgba(43, 42, 36, 0.18);
   }
   .has-dropdown:hover .dropdown, .has-dropdown.open .dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
-  .dropdown a { display: block; padding: 9px 12px; border-radius: 6px; color: var(--text); font-size: 14px; }
-  .dropdown a:hover { background: var(--panel-2); text-decoration: none; }
-  .dropdown small { display: block; color: var(--muted); font-size: 12px; }
-  .dropdown .soon { color: var(--muted); cursor: default; }
-  .dropdown .soon:hover { background: none; }
-  .hamburger { display: none; background: none; border: 0; color: var(--text); font-size: 24px; cursor: pointer; }
+  .dropdown a { display: block; padding: 10px 12px; border-radius: 8px; color: var(--ink); font-weight: 600; font-size: 14px; }
+  .dropdown a:hover { background: var(--paper-2); text-decoration: none; }
+  .dropdown small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
+  .hamburger { display: none; background: none; border: 0; color: var(--paper); font-size: 26px; cursor: pointer; }
 
-  /* ---------- layout ---------- */
-  main { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
-  section { padding: 80px 0 40px; scroll-margin-top: 60px; }
-  h2 { font-family: var(--mono); font-size: 26px; margin-bottom: 24px; }
-  h2::before { content: "# "; color: var(--accent); }
-
-  /* ---------- hero ---------- */
-  .hero { display: grid; grid-template-columns: 200px 1fr; gap: 40px; align-items: center; padding-top: 100px; }
-  .headshot {
-    width: 200px; height: 200px; border-radius: 50%; object-fit: cover;
-    border: 3px solid var(--accent-dim); background: var(--panel-2);
-    display: flex; align-items: center; justify-content: center;
-    font-family: var(--mono); font-size: 56px; color: var(--accent);
+  /* ---------- hero with mountains ---------- */
+  .hero-wrap { position: relative; overflow: hidden; }
+  .hero-wrap .sky {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, #e9eee6 0%, #f0ece0 55%, var(--paper) 100%);
+    z-index: -2;
   }
-  .hero h1 { font-family: var(--mono); font-size: 40px; line-height: 1.15; margin-bottom: 12px; }
-  .hero .tag { font-family: var(--mono); color: var(--accent); margin-bottom: 18px; }
-  .hero p.bio { color: var(--muted); font-size: 18px; max-width: 620px; }
+  .sun { position: absolute; right: 14%; top: 60px; width: 120px; height: 120px; border-radius: 50%; background: #f1cf8f; opacity: 0.55; z-index: -1; }
+  .mountains { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 260px; z-index: -1; }
+  .hero {
+    max-width: 1060px; margin: 0 auto; padding: 110px 24px 230px;
+    display: grid; grid-template-columns: 210px 1fr; gap: 44px; align-items: center;
+  }
+  .headshot {
+    width: 210px; height: 210px; border-radius: 50%; object-fit: cover;
+    border: 6px solid var(--card); outline: 3px solid var(--moss);
+    box-shadow: 0 10px 26px rgba(43, 42, 36, 0.22);
+  }
+  .hero h1 { font-family: var(--serif); font-size: 50px; line-height: 1.05; color: var(--forest); margin-bottom: 12px; }
+  .trail-tag {
+    display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-weight: 700; font-size: 14px; letter-spacing: 0.4px; text-transform: uppercase;
+    color: var(--clay); margin-bottom: 18px;
+  }
+  .trail-tag .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--sage); display: inline-block; }
+  .hero p.bio { color: #4a463d; font-size: 18px; max-width: 620px; }
   .cta { margin-top: 26px; display: flex; gap: 12px; flex-wrap: wrap; }
   .btn {
-    font-family: var(--mono); font-size: 14px; padding: 10px 18px; border-radius: 6px;
-    border: 1px solid var(--accent); color: var(--accent);
+    font-weight: 700; font-size: 15px; padding: 11px 22px; border-radius: 999px;
+    border: 2px solid var(--forest); color: var(--forest); background: transparent;
   }
-  .btn.primary { background: var(--accent); color: #0f1412; }
-  .btn:hover { text-decoration: none; filter: brightness(1.1); }
+  .btn.primary { background: var(--forest); color: var(--paper); }
+  .btn:hover { text-decoration: none; transform: translateY(-1px); }
+  .btn.primary:hover { background: var(--moss); border-color: var(--moss); }
 
-  /* ---------- project cards ---------- */
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+  /* ---------- layout ---------- */
+  main { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+  section.block { padding: 70px 0 30px; scroll-margin-top: 62px; }
+  h2 { font-family: var(--serif); font-size: 34px; color: var(--forest); margin-bottom: 6px; display: flex; align-items: center; gap: 12px; }
+  h2 svg { width: 34px; height: 26px; flex: none; }
+  .section-sub { color: var(--muted); margin-bottom: 28px; }
+
+  /* river divider */
+  .river { display: block; width: 100%; height: 46px; margin: 30px 0 0; }
+
+  /* ---------- project cards (trail signs) ---------- */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; }
   .card {
-    background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 22px;
-    display: flex; flex-direction: column; transition: 0.15s ease;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px;
+    display: flex; flex-direction: column; transition: 0.18s ease; position: relative;
+    box-shadow: 0 2px 0 var(--line);
   }
-  a.card { color: var(--text); }
-  a.card:hover { border-color: var(--accent-dim); transform: translateY(-2px); text-decoration: none; }
-  .card .kicker { font-family: var(--mono); font-size: 12px; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; }
-  .card h3 { font-family: var(--mono); font-size: 19px; margin: 8px 0 10px; }
+  .card::before {
+    content: ""; position: absolute; left: 0; top: 18px; bottom: 18px; width: 4px;
+    border-radius: 0 4px 4px 0; background: var(--moss);
+  }
+  a.card { color: var(--ink); }
+  a.card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(47, 74, 58, 0.16); text-decoration: none; border-color: var(--sage); }
+  .card .kicker { font-size: 12px; font-weight: 700; color: var(--clay); text-transform: uppercase; letter-spacing: 1px; }
+  .card h3 { font-family: var(--serif); font-size: 22px; color: var(--forest); margin: 8px 0 10px; }
   .card p { color: var(--muted); font-size: 15px; flex: 1; }
   .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
-  .tags span { font-family: var(--mono); font-size: 12px; background: var(--panel-2); border: 1px solid var(--line); padding: 2px 8px; border-radius: 4px; color: var(--muted); }
-  .card .more { font-family: var(--mono); font-size: 14px; margin-top: 16px; color: var(--accent); }
+  .tags span {
+    font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+    background: #e4e9dc; color: var(--forest); border: 1px solid #cdd7c2;
+  }
+  .card .more { font-weight: 700; font-size: 14px; margin-top: 18px; color: var(--river); }
+  .card .more.soon { color: var(--muted); font-weight: 600; }
 
   /* ---------- about ---------- */
   .about { display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; }
-  .about p { color: var(--muted); margin-bottom: 16px; }
-  .timeline { list-style: none; border-left: 2px solid var(--line); padding-left: 18px; margin-top: 8px; }
-  .timeline li { margin-bottom: 18px; }
-  .timeline strong { display: block; color: var(--text); }
-  .timeline span { font-family: var(--mono); font-size: 13px; color: var(--muted); }
-  .skills h3 { font-family: var(--mono); font-size: 15px; color: var(--accent); margin: 14px 0 8px; }
+  .about p { color: #4a463d; margin-bottom: 16px; }
+  .timeline { list-style: none; margin: 10px 0 8px; position: relative; padding-left: 28px; }
+  .timeline::before {
+    content: ""; position: absolute; left: 8px; top: 6px; bottom: 6px;
+    border-left: 3px dashed var(--sage);
+  }
+  .timeline li { margin-bottom: 18px; position: relative; }
+  .timeline li::before {
+    content: ""; position: absolute; left: -27px; top: 4px;
+    width: 0; height: 0; border-left: 9px solid transparent; border-right: 9px solid transparent;
+    border-bottom: 15px solid var(--forest);
+  }
+  .timeline strong { display: block; color: var(--ink); }
+  .timeline span { font-size: 14px; color: var(--muted); }
+  .skills::before { background: var(--river); }
+  .skills h3 { font-family: var(--sans); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--clay); margin: 16px 0 8px; }
   .skills h3:first-child { margin-top: 0; }
 
   /* ---------- footer ---------- */
-  footer { border-top: 1px solid var(--line); margin-top: 60px; padding: 40px 24px; text-align: center; }
-  footer .links { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; font-family: var(--mono); margin-bottom: 14px; }
-  footer small { color: var(--muted); font-family: var(--mono); }
+  footer { margin-top: 80px; position: relative; color: var(--paper); text-align: center; }
+  footer .ridge { display: block; width: 100%; height: 120px; margin-bottom: -2px; }
+  footer .base { background: var(--forest); padding: 10px 24px 40px; }
+  footer .links { display: flex; justify-content: center; gap: 28px; flex-wrap: wrap; font-weight: 700; margin-bottom: 12px; }
+  footer .links a { color: var(--paper); }
+  footer small { color: var(--sage); }
 
   /* ---------- mobile ---------- */
   @media (max-width: 760px) {
     .hamburger { display: block; }
     .menu {
-      display: none; position: absolute; top: 60px; left: 0; right: 0;
+      display: none; position: absolute; top: 62px; left: 0; right: 0;
       flex-direction: column; align-items: stretch; gap: 0;
-      background: var(--panel); border-bottom: 1px solid var(--line); padding: 8px 16px 16px;
+      background: var(--forest); padding: 8px 16px 16px; border-bottom: 3px solid var(--clay);
     }
     .menu.show { display: flex; }
-    .dropdown { position: static; opacity: 1; visibility: visible; transform: none; box-shadow: none; display: none; border: 0; padding-left: 14px; }
+    .dropdown { position: static; opacity: 1; visibility: visible; transform: none; box-shadow: none; display: none; border: 0; background: rgba(243,236,223,0.08); }
+    .dropdown a { color: var(--paper); }
+    .dropdown small { color: var(--sage); }
     .has-dropdown.open .dropdown { display: block; }
     .has-dropdown:hover .dropdown { display: none; }
     .has-dropdown.open:hover .dropdown { display: block; }
-    .hero { grid-template-columns: 1fr; text-align: center; padding-top: 60px; gap: 24px; }
-    .headshot { margin: 0 auto; width: 150px; height: 150px; font-size: 42px; }
-    .hero h1 { font-size: 30px; }
+    .hero { grid-template-columns: 1fr; text-align: center; padding: 60px 24px 190px; gap: 24px; }
+    .headshot { margin: 0 auto; width: 160px; height: 160px; }
+    .hero h1 { font-size: 38px; }
+    .trail-tag { justify-content: center; }
     .hero p.bio { margin: 0 auto; }
     .cta { justify-content: center; }
+    .mountains { height: 170px; }
+    .sun { right: 6%; top: 30px; width: 80px; height: 80px; }
     .about { grid-template-columns: 1fr; }
   }
 </style>
@@ -139,7 +201,10 @@
 
 <nav>
   <div class="nav-inner">
-    <a href="#home" class="brand">morrison<span>.</span>cheney</a>
+    <a href="#home" class="brand">
+      <svg viewBox="0 0 30 22" aria-hidden="true"><path d="M1 21 L11 5 L16 12 L20 7 L29 21 Z" fill="#a9b79a"/><path d="M11 5 L14 10 L12 9.5 L10 11 L8.6 9 Z" fill="#f3ecdf"/></svg>
+      Morrison Cheney
+    </a>
     <button class="hamburger" aria-label="Open menu" onclick="document.querySelector('.menu').classList.toggle('show')">&#9776;</button>
     <ul class="menu">
       <li><a href="#home">Home</a></li>
@@ -155,13 +220,43 @@
   </div>
 </nav>
 
-<main>
-  <!-- ================= HOME ================= -->
-  <section id="home" class="hero">
+<!-- ================= HOME ================= -->
+<div class="hero-wrap" id="home">
+  <div class="sky"></div>
+  <div class="sun"></div>
+  <svg class="mountains" viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true">
+    <!-- far range -->
+    <path d="M0 150 L120 90 L210 130 L330 55 L430 120 L540 80 L650 135 L760 60 L880 125 L990 85 L1100 140 L1220 70 L1330 115 L1440 90 L1440 260 L0 260 Z" fill="#c9d3c4"/>
+    <!-- snowcaps on far range -->
+    <path d="M330 55 L352 70 L340 68 L330 76 L320 69 L310 71 Z M760 60 L781 74 L769 72 L760 80 L750 73 L740 75 Z M1220 70 L1240 83 L1229 81 L1220 88 L1211 82 L1201 84 Z" fill="#f6f2ea"/>
+    <!-- middle range -->
+    <path d="M0 190 L90 150 L190 175 L300 120 L410 170 L520 140 L640 185 L760 130 L880 180 L1000 145 L1120 185 L1250 135 L1360 170 L1440 150 L1440 260 L0 260 Z" fill="#8fa386"/>
+    <!-- near hills -->
+    <path d="M0 225 C 150 195, 280 230, 420 210 S 700 190, 860 215 S 1150 235, 1300 205 S 1420 215, 1440 210 L1440 260 L0 260 Z" fill="#5f7a4f"/>
+    <!-- pines -->
+    <g fill="#2f4a3a">
+      <path d="M70 232 l12 -34 l12 34 z M80 236 h4 v6 h-4z"/>
+      <path d="M96 236 l9 -26 l9 26 z"/>
+      <path d="M330 222 l13 -38 l13 38 z"/>
+      <path d="M352 226 l9 -27 l9 27 z"/>
+      <path d="M612 214 l11 -32 l11 32 z"/>
+      <path d="M980 222 l13 -40 l13 40 z"/>
+      <path d="M1002 226 l10 -29 l10 29 z"/>
+      <path d="M1018 228 l8 -22 l8 22 z"/>
+      <path d="M1290 214 l12 -36 l12 36 z"/>
+      <path d="M1312 218 l9 -26 l9 26 z"/>
+    </g>
+    <!-- river -->
+    <path d="M520 260 C 560 240, 640 238, 700 230 S 820 222, 880 214" stroke="#a7c4cf" stroke-width="10" fill="none" stroke-linecap="round" opacity="0.9"/>
+    <!-- ground fade -->
+    <path d="M0 246 C 300 236, 600 252, 900 242 S 1300 250, 1440 244 L1440 260 L0 260 Z" fill="#f3ecdf"/>
+  </svg>
+
+  <section class="hero">
     <img class="headshot" src="headshot.jpg" alt="Morrison Cheney">
     <div>
       <h1>Morrison Cheney</h1>
-      <div class="tag">&gt; applied math @ BYU &middot; ML/NLP research &middot; data analysis</div>
+      <div class="trail-tag">Applied math @ BYU <span class="dot"></span> ML/NLP research <span class="dot"></span> Data analysis</div>
       <p class="bio">I'm an applied math student at BYU and an undergraduate researcher at DRAGN Labs. I like taking messy data and figuring out what it actually says, and most of my research is on language models and how AI systems shape the information people see.</p>
       <div class="cta">
         <a class="btn primary" href="#projects">View projects</a>
@@ -169,10 +264,16 @@
       </div>
     </div>
   </section>
+</div>
 
+<main>
   <!-- ================= PROJECTS ================= -->
-  <section id="projects">
-    <h2>Projects</h2>
+  <section id="projects" class="block">
+    <h2>
+      <svg viewBox="0 0 34 26" aria-hidden="true"><path d="M2 24 L12 6 L18 15 L23 9 L32 24 Z" fill="#5f7a4f"/><path d="M12 6 L15.5 12 L13 11 L11 13 L9.5 11 Z" fill="#fbf7ef"/></svg>
+      Projects
+    </h2>
+    <p class="section-sub">Trail reports from the data I've been digging through.</p>
     <div class="grid">
       <a class="card" href="all_trails_analysis.html">
         <div class="kicker">Data story &middot; R</div>
@@ -187,7 +288,7 @@
         <h3>Bias in Google AI Overviews</h3>
         <p>A research paper on the biases in Google's AI Overviews and the idea of "bias laundering." I was the primary data analyst, so I sorted the data, looked for the trends, and made the figures.</p>
         <div class="tags"><span>Python</span><span>NLP</span><span>Data analysis</span><span>Visualization</span></div>
-        <div class="more" style="color: var(--muted);">Write-up coming soon</div>
+        <div class="more soon">Write-up coming soon</div>
       </div>
 
       <div class="card">
@@ -195,14 +296,23 @@
         <h3>Personality in Language Models</h3>
         <p>A lab experiment looking at how personality and identity are represented inside language models, using interpretability tools like persona vectors.</p>
         <div class="tags"><span>LLMs</span><span>Interpretability</span></div>
-        <div class="more" style="color: var(--muted);">Write-up coming soon</div>
+        <div class="more soon">Write-up coming soon</div>
       </div>
     </div>
   </section>
 
+  <svg class="river" viewBox="0 0 1060 46" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 23 C 90 5, 180 41, 270 23 S 450 5, 540 23 S 720 41, 810 23 S 990 5, 1060 23" stroke="#a7c4cf" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M0 31 C 90 13, 180 49, 270 31 S 450 13, 540 31 S 720 49, 810 31 S 990 13, 1060 31" stroke="#3e6f86" stroke-width="2" fill="none" opacity="0.45"/>
+  </svg>
+
   <!-- ================= ABOUT ================= -->
-  <section id="about">
-    <h2>About</h2>
+  <section id="about" class="block">
+    <h2>
+      <svg viewBox="0 0 34 26" aria-hidden="true"><path d="M17 2 L25 13 L21 13 L28 22 L6 22 L13 13 L9 13 Z" fill="#2f4a3a"/><rect x="15.5" y="22" width="3" height="3" fill="#6b5a44"/></svg>
+      About
+    </h2>
+    <p class="section-sub">A little about where I'm from and where I'm headed.</p>
     <div class="about">
       <div>
         <p>I'm from Saratoga Springs, Utah, and I lived in the Middle East for six years. Right now I'm in Provo studying applied mathematics at Brigham Young University.</p>
@@ -211,7 +321,7 @@
           <li><strong>B.S. Applied Mathematics</strong><span>Brigham Young University &middot; expected Apr 2028 &middot; 4.0 GPA</span></li>
           <li><strong>Research Assistant, Software Developer</strong><span>DRAGN Labs, BYU &middot; Jan 2026 &ndash; present</span></li>
         </ul>
-        <div class="cta" style="justify-content:flex-start;"><a class="btn" href="resume.pdf" target="_blank">Download resume (PDF)</a></div>
+        <div class="cta"><a class="btn" href="resume.pdf" target="_blank">Download resume (PDF)</a></div>
       </div>
       <div class="card skills">
         <h3>Languages</h3>
@@ -228,12 +338,21 @@
 </main>
 
 <footer>
-  <div class="links">
-    <a href="https://github.com/morrisoncheney" target="_blank">GitHub</a>
-    <a href="https://www.linkedin.com/in/morrison-cheney/" target="_blank">LinkedIn</a>
-    <a href="mailto:morriskc@byu.edu">Email</a>
+  <svg class="ridge" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 80 L110 40 L200 70 L320 20 L430 75 L540 45 L660 85 L780 30 L900 80 L1010 50 L1130 90 L1250 35 L1360 70 L1440 55 L1440 120 L0 120 Z" fill="#5f7a4f"/>
+    <g fill="#2f4a3a">
+      <path d="M0 120 L0 100 C 200 85, 400 105, 600 95 S 1000 85, 1200 100 S 1400 95, 1440 98 L1440 120 Z"/>
+      <path d="M160 102 l10 -30 l10 30 z M178 104 l8 -22 l8 22 z M720 97 l11 -32 l11 32 z M1180 100 l10 -30 l10 30 z M1198 102 l8 -22 l8 22 z"/>
+    </g>
+  </svg>
+  <div class="base">
+    <div class="links">
+      <a href="https://github.com/morrisoncheney" target="_blank">GitHub</a>
+      <a href="https://www.linkedin.com/in/morrison-cheney/" target="_blank">LinkedIn</a>
+      <a href="mailto:morriskc@byu.edu">Email</a>
+    </div>
+    <small>&copy; 2026 Morrison Cheney &middot; Provo, Utah</small>
   </div>
-  <small>&copy; 2026 Morrison Cheney</small>
 </footer>
 
 <script>
