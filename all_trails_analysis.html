@@ -2298,7 +2298,7 @@ window.Quarto = {
 <li>Waterfalls and wildlife barely change a trail’s rating at all once everything else is held constant (about 0.02 and -0.02 stars).</li>
 <li>Views help, but mostly on out-and-back trails (about +0.11 stars), and not so much on loops. The test for whether the effect of views really depends on route type was borderline though (p = 0.087), so I hold this one loosely.</li>
 <li>If two trails are otherwise identical, a loop is rated about 0.08 stars higher than an out-and-back.</li>
-<li>After leveling the playing field between parks, the park with the best trail experience is <strong>Channel Islands</strong>, followed by Canyonlands. Honestly I was not expecting that, and I explain it more in Part 4.</li>
+<li>After leveling the playing field between parks, the park with the best trail experience is <strong>Channel Islands</strong>, followed by Canyonlands. Honestly I was not expecting that (oh, behave!), and I explain it more in Part 4.</li>
 </ul>
 </section>
 <section id="part-2-the-data-and-the-model" class="level1">
@@ -2372,7 +2372,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p>As you can see above, almost all the trails are rated between 4 and 5 stars. This makes sense, since people who drive all the way to a National Park are probably going to enjoy it. It also means that the differences we are looking for are going to be pretty small, like tenths of a star.</p>
+<p>As you can see above, almost all the trails are rated between 4 and 5 stars. This makes sense, since people who drive all the way to a National Park are probably going to enjoy it. It also means that the differences we are looking for are going to be pretty small, like tenths of a star. Not the most shagadelic spread, but it’s what we’ve got.</p>
 </section>
 <section id="fitting-the-model" class="level2">
 <h2 class="anchored" data-anchor-id="fitting-the-model">Fitting the model</h2>
@@ -2490,7 +2490,7 @@ Results are averaged over the levels of: park_name, difficulty, has_waterfall, h
 P value adjustment: tukey method for comparing a family of 3 estimates </code></pre>
 </div>
 </div>
-<p>The estimated difference (out-and-back minus loop) is -0.079 stars, with a Tukey-adjusted p-value of 0.019. Since 0.019 <span class="math inline">\(&lt; 0.05\)</span>, we reject the null hypothesis and conclude that loops and out-and-backs are rated differently. In context, <strong>loops are the crowd favorite</strong>, by about 0.08 stars. That is a small number, but when almost every trail is between 4 and 5 stars it is still meaningful.</p>
+<p>The estimated difference (out-and-back minus loop) is -0.079 stars, with a Tukey-adjusted p-value of 0.019. Since 0.019 <span class="math inline">\(&lt; 0.05\)</span>, we reject the null hypothesis and conclude that loops and out-and-backs are rated differently. In context, <strong>loops are the crowd favorite</strong>, by about 0.08 stars. That is a small number, but when almost every trail is between 4 and 5 stars it is still meaningful. Yeah, baby.</p>
 <p>Interestingly, point-to-point trails beat both of them. I think this is because a lot of point-to-point trails are famous traverses or shuttle hikes that people plan their whole trip around.</p>
 </section>
 <section id="what-are-waterfalls-wildlife-and-views-worth" class="level2">
@@ -2682,7 +2682,7 @@ Results are averaged over the levels of: park_name, difficulty, has_waterfall, h
 </table>
 </div>
 </div>
-<p>The gold standard is <strong>Channel Islands</strong>, with an adjusted mean rating of 4.88 stars, followed by Canyonlands at 4.76 stars. Channel Islands is a group of islands off the coast of California that you can only get to by boat, so the people who go there are probably already pretty committed to having a good time. It also only has 20 trails, which is why its confidence interval is so wide. Canyonlands has a lot more trails, so I would trust that one a bit more. At the bottom are parks like Everglades and Mammoth Cave, which are more known for swamps and caves than for hiking.</p>
+<p>The gold standard is <strong>Channel Islands</strong>, with an adjusted mean rating of 4.88 stars, followed by Canyonlands at 4.76 stars. Channel Islands is a group of islands off the coast of California that you can only get to by boat, so the people who go there are probably already pretty committed to having a groovy time. It also only has 20 trails, which is why its confidence interval is so wide. Canyonlands has a lot more trails, so I would trust that one a bit more. At the bottom are parks like Everglades and Mammoth Cave, which are more known for swamps and caves than for hiking.</p>
 <p>A lot of the confidence intervals in the middle overlap, so I wouldn’t read too much into the difference between, say, the 12th and 18th parks.</p>
 </section>
 <section id="part-5-checking-the-assumptions" class="level1">
@@ -2736,7 +2736,7 @@ Results are averaged over the levels of: park_name, difficulty, has_waterfall, h
 <li><strong>Linearity:</strong> The added variable plots for our quantitative predictors look roughly linear. There are a few extremely long trails (some over 100 miles, which are really backcountry routes) that have a lot of pull on the length and elevation slopes, but overall I think a straight line represents them reasonably well.</li>
 <li><strong>Independence:</strong> This is the shakiest one. Trails in the same park share the same weather, crowds, and scenery, and the same people probably review multiple trails in the same park. Including <code>park_name</code> in the model helps with some of this, but trails in the same park are probably still related to each other. A model with a random effect for park would be a good next step.</li>
 <li><strong>Normality:</strong> This is not met very well. The residuals are left skewed, with a skewness of -1.27. This is because a few trails have really low ratings (1 or 2 stars), usually from only a couple of reviews. Since we have over 3,000 trails, the Central Limit Theorem helps keep our tests and confidence intervals reasonable, but it is still a violation.</li>
-<li><strong>Equal Variance:</strong> This also does not hold. In the residuals vs. fitted plot the residuals are spread out more on the left and squeezed together on the right, because ratings can’t go above 5 stars. The diagonal stripes are there because ratings come in half-star steps. There is also one trail out on the right that our model predicts at over 6 stars, which is impossible, and is a good reminder that a straight-line model doesn’t know that ratings stop at 5.</li>
+<li><strong>Equal Variance:</strong> This also does not hold. In the residuals vs. fitted plot the residuals are spread out more on the left and squeezed together on the right, because ratings can’t go above 5 stars. The diagonal stripes are there because ratings come in half-star steps, so I’d say this part of the model has lost a bit of its mojo. There is also one trail out on the right that our model predicts at over 6 stars, which is impossible, and is a good reminder that a straight-line model doesn’t know that ratings stop at 5.</li>
 </ul>
 <p>So what does this mean for our conclusions? The big, clear results (difficulty, number of reviews, loops beating out-and-backs, and the top and bottom of the park rankings) are strong enough that I don’t think these issues would flip them. The borderline results, like the route type and views interaction with p = 0.087, are exactly the kind of thing that could change with a better model, so we should not fully trust those. Our standard errors are also probably a bit too small because of the related trails within each park and the unequal variance.</p>
 </section>

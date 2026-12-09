@@ -71,7 +71,7 @@ In this project we use multiple linear regression (ANCOVA) on `r format(nrow(tra
 - Waterfalls and wildlife barely change a trail's rating at all once everything else is held constant (about `r r2(waterfall_eff$estimate)` and `r r2(wildlife_eff$estimate)` stars).
 - Views help, but mostly on out-and-back trails (about +`r r2(views_ob$estimate)` stars), and not so much on loops. The test for whether the effect of views really depends on route type was borderline though (p = `r r2(int_p, 3)`), so I hold this one loosely.
 - If two trails are otherwise identical, a loop is rated about `r r2(-lob$estimate)` stars higher than an out-and-back.
-- After leveling the playing field between parks, the park with the best trail experience is **`r top_park`**, followed by `r second_park`. Honestly I was not expecting that, and I explain it more in Part 4.
+- After leveling the playing field between parks, the park with the best trail experience is **`r top_park`**, followed by `r second_park`. Honestly I was not expecting that (oh, behave!), and I explain it more in Part 4.
 
 # Part 2: The Data and the Model
 
@@ -129,7 +129,7 @@ ggplot(trails, aes(x = average_rating)) +
        y = "Number of Trails")
 ```
 
-As you can see above, almost all the trails are rated between 4 and 5 stars. This makes sense, since people who drive all the way to a National Park are probably going to enjoy it. It also means that the differences we are looking for are going to be pretty small, like tenths of a star.
+As you can see above, almost all the trails are rated between 4 and 5 stars. This makes sense, since people who drive all the way to a National Park are probably going to enjoy it. It also means that the differences we are looking for are going to be pretty small, like tenths of a star. Not the most shagadelic spread, but it's what we've got.
 
 ## Fitting the model
 
@@ -192,7 +192,7 @@ route_em
 pairs(route_em, adjust = "tukey")
 ```
 
-The estimated difference (out-and-back minus loop) is `r r2(lob$estimate, 3)` stars, with a Tukey-adjusted p-value of `r r2(lob$p.value, 3)`. Since `r r2(lob$p.value, 3)` $< 0.05$, we reject the null hypothesis and conclude that loops and out-and-backs are rated differently. In context, **loops are the crowd favorite**, by about `r r2(-lob$estimate)` stars. That is a small number, but when almost every trail is between 4 and 5 stars it is still meaningful.
+The estimated difference (out-and-back minus loop) is `r r2(lob$estimate, 3)` stars, with a Tukey-adjusted p-value of `r r2(lob$p.value, 3)`. Since `r r2(lob$p.value, 3)` $< 0.05$, we reject the null hypothesis and conclude that loops and out-and-backs are rated differently. In context, **loops are the crowd favorite**, by about `r r2(-lob$estimate)` stars. That is a small number, but when almost every trail is between 4 and 5 stars it is still meaningful. Yeah, baby.
 
 Interestingly, point-to-point trails beat both of them. I think this is because a lot of point-to-point trails are famous traverses or shuttle hikes that people plan their whole trip around.
 
@@ -254,7 +254,7 @@ park_means %>%
   knitr::kable(digits = 2)
 ```
 
-The gold standard is **`r top_park`**, with an adjusted mean rating of `r r2(park_em$emmean[1])` stars, followed by `r second_park` at `r r2(park_em$emmean[2])` stars. Channel Islands is a group of islands off the coast of California that you can only get to by boat, so the people who go there are probably already pretty committed to having a good time. It also only has `r sum(trails$park_name == top_park)` trails, which is why its confidence interval is so wide. `r second_park` has a lot more trails, so I would trust that one a bit more. At the bottom are parks like `r as.character(park_em$park_name[nrow(park_em)])` and `r as.character(park_em$park_name[nrow(park_em) - 1])`, which are more known for swamps and caves than for hiking.
+The gold standard is **`r top_park`**, with an adjusted mean rating of `r r2(park_em$emmean[1])` stars, followed by `r second_park` at `r r2(park_em$emmean[2])` stars. Channel Islands is a group of islands off the coast of California that you can only get to by boat, so the people who go there are probably already pretty committed to having a groovy time. It also only has `r sum(trails$park_name == top_park)` trails, which is why its confidence interval is so wide. `r second_park` has a lot more trails, so I would trust that one a bit more. At the bottom are parks like `r as.character(park_em$park_name[nrow(park_em)])` and `r as.character(park_em$park_name[nrow(park_em) - 1])`, which are more known for swamps and caves than for hiking.
 
 A lot of the confidence intervals in the middle overlap, so I wouldn't read too much into the difference between, say, the 12th and 18th parks.
 
@@ -297,7 +297,7 @@ car::avPlots(trail_mod, terms = ~ length_miles + elevation_gain_feet + log(numbe
 - **Linearity:** The added variable plots for our quantitative predictors look roughly linear. There are a few extremely long trails (some over 100 miles, which are really backcountry routes) that have a lot of pull on the length and elevation slopes, but overall I think a straight line represents them reasonably well.
 - **Independence:** This is the shakiest one. Trails in the same park share the same weather, crowds, and scenery, and the same people probably review multiple trails in the same park. Including `park_name` in the model helps with some of this, but trails in the same park are probably still related to each other. A model with a random effect for park would be a good next step.
 - **Normality:** This is not met very well. The residuals are left skewed, with a skewness of `r r2(moments::skewness(resid(trail_mod)))`. This is because a few trails have really low ratings (1 or 2 stars), usually from only a couple of reviews. Since we have over 3,000 trails, the Central Limit Theorem helps keep our tests and confidence intervals reasonable, but it is still a violation.
-- **Equal Variance:** This also does not hold. In the residuals vs. fitted plot the residuals are spread out more on the left and squeezed together on the right, because ratings can't go above 5 stars. The diagonal stripes are there because ratings come in half-star steps. There is also one trail out on the right that our model predicts at over 6 stars, which is impossible, and is a good reminder that a straight-line model doesn't know that ratings stop at 5.
+- **Equal Variance:** This also does not hold. In the residuals vs. fitted plot the residuals are spread out more on the left and squeezed together on the right, because ratings can't go above 5 stars. The diagonal stripes are there because ratings come in half-star steps, so I'd say this part of the model has lost a bit of its mojo. There is also one trail out on the right that our model predicts at over 6 stars, which is impossible, and is a good reminder that a straight-line model doesn't know that ratings stop at 5.
 
 So what does this mean for our conclusions? The big, clear results (difficulty, number of reviews, loops beating out-and-backs, and the top and bottom of the park rankings) are strong enough that I don't think these issues would flip them. The borderline results, like the route type and views interaction with p = `r r2(int_p, 3)`, are exactly the kind of thing that could change with a better model, so we should not fully trust those. Our standard errors are also probably a bit too small because of the related trails within each park and the unequal variance.
 
